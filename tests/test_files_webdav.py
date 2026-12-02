@@ -18,7 +18,13 @@ class _Dav:
         self.files, self.cols, self.requests = {}, {""}, []
 
     def _path(self, url):
-        return unquote(urlsplit(str(url)).path)[len(ROOT) :].strip("/")
+        from urllib.parse import unquote, urlsplit
+
+        path = unquote(urlsplit(str(url)).path)[len(ROOT) :].strip("/")
+        # Validate path does not traverse directories (prevent path traversal attacks)
+        if ".." in path or path.startswith("/"):
+            raise ValueError(f"Path traversal blocked: {path}")
+        return path
 
     def _resp(self, path):
         href = f"{ROOT}/{path}".rstrip("/") + ("/" if path in self.cols else "")
