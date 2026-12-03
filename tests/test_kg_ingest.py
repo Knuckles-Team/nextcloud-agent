@@ -10,9 +10,10 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from scion_sdk.ingest import IngestError, KnowledgeIngest
+from scion_sdk.ingest import AcceptedContract, IngestError, KnowledgeIngest
 
 from nextcloud_agent.kg_ingest import (
+    CONTRACT,
     ingest_calendar_events,
     ingest_listing,
     ingest_shares,
@@ -22,6 +23,9 @@ from nextcloud_agent.kg_ingest import (
 class _FakeTransport:
     def __init__(self) -> None:
         self.requests: list[Any] = []
+
+    async def accepted_contract(self, _connector: str) -> AcceptedContract:
+        return AcceptedContract(CONTRACT.digest)
 
     async def source_status(self, connector, stream):
         return SimpleNamespace(
@@ -57,8 +61,8 @@ def ingest():
 def _node_type(record: Any) -> str:
     """A real generated ``SourceRecord`` has no bare ``node_type`` field — it's the
     last segment of ``mapping_reference``
-    (``connector:<connector>#mappings/<NodeType>``)."""
-    return record.mapping_reference.rsplit("/", 1)[-1]
+    (``contract:<connector>#<NodeType>``)."""
+    return record.mapping_reference.rsplit("#", 1)[-1]
 
 
 def _rel_name(relationship: Any) -> str:
