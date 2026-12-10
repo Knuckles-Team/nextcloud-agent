@@ -21,6 +21,7 @@ Owned: `nextcloud_agent/api/api_client_files.py`, `nextcloud_agent/auth.py` and 
 ## Delivery mapping
 
 Component: nextcloud-agent connector
+Part: conn.business.nextcloud-agent — nextcloud-agent
 
 Code: ../../nextcloud_agent/api/api_client_files.py
 
