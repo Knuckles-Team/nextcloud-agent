@@ -9,6 +9,7 @@ The `nextcloud-mcp` server serves its packaged skills, prompts and ontology to a
 ## Delivery mapping
 
 Component: nextcloud-agent connector
+Part: conn.business.nextcloud-agent — nextcloud-agent
 
 Code: ../../nextcloud_agent/__init__.py
 

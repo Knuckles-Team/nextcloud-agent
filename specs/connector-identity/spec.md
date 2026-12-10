@@ -9,6 +9,7 @@ The engine and arbora list a connector's tools and ingest under its fleet name. 
 ## Delivery mapping
 
 Component: nextcloud-agent connector
+Part: conn.business.nextcloud-agent — nextcloud-agent
 
 Code: ../../nextcloud_agent/__init__.py
 
