@@ -2,6 +2,8 @@
 
 from typing import Literal
 
+from scion_sdk.exceptions import RefusalError
+
 from nextcloud_agent.api.api_client_base import BaseApiClient
 
 _SHARES = "apps/files_sharing/api/v1/shares"
@@ -73,7 +75,9 @@ class NextcloudShares(BaseApiClient):
         """
         kind = SHARE_TYPES[share_type]
         if kind in (0, 1, 4, 10) and not share_with:
-            raise ValueError("share_with is required for this share type")
+            raise RefusalError(
+                "share_with_required", "share_with is required for this share type"
+            )
         data: dict = {
             "path": path,
             "shareType": kind,

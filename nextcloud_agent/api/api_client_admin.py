@@ -3,6 +3,8 @@
 from typing import Literal
 from urllib.parse import quote
 
+from scion_sdk.exceptions import RefusalError
+
 from nextcloud_agent.api.api_client_base import BaseApiClient
 
 
@@ -60,7 +62,9 @@ class NextcloudAdmin(BaseApiClient):
         POST /ocs/v2.php/cloud/users
         """
         if not password and not email:
-            raise ValueError("a password or an email is required")
+            raise RefusalError(
+                "credential_required", "a password or an email is required"
+            )
         data: dict = {"userid": user_id}
         for key, value in (
             ("password", password),

@@ -2,6 +2,8 @@
 
 from typing import Literal
 
+from scion_sdk.exceptions import RefusalError
+
 from nextcloud_agent.api.api_client_base import BaseApiClient
 
 _ROOM = "apps/spreed/api/v4/room"
@@ -12,7 +14,7 @@ ROOM_TYPES = {"one_to_one": 1, "group": 2, "public": 3}
 
 def _token(token: str) -> str:
     if not token or not token.isalnum() or len(token) > 64:
-        raise ValueError("conversation token is invalid")
+        raise RefusalError("invalid_token", "conversation token is invalid")
     return token
 
 
