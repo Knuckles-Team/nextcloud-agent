@@ -4,6 +4,7 @@ import asyncio
 import json
 
 import pytest
+from scion_sdk.exceptions import RefusalError
 
 from nextcloud_agent.api_client import NextcloudAPI
 
@@ -29,7 +30,9 @@ class _Resp:
 
 
 def _ocs(data):
-    return json.dumps({"ocs": {"meta": {"status": "ok", "statuscode": 200}, "data": data}})
+    return json.dumps(
+        {"ocs": {"meta": {"status": "ok", "statuscode": 200}, "data": data}}
+    )
 
 
 class _Session:
@@ -50,7 +53,9 @@ class _Session:
 
 
 def _client(routes):
-    client = NextcloudAPI(base_url="https://cloud.example", username="svc", password="pw")
+    client = NextcloudAPI(
+        base_url="https://cloud.example", username="svc", password="pw"
+    )
     client._session = _Session(routes)
     return client
 
@@ -77,7 +82,9 @@ def test_every_operation_is_its_own_typed_tool():
         "nextcloud_create_document",
     ):
         assert name in names, name
-    assert not any("action" in (t.parameters or {}).get("properties", {}) for t in tools)
+    assert not any(
+        "action" in (t.parameters or {}).get("properties", {}) for t in tools
+    )
     assert not any(n.endswith(("_resource", "_contents", "_directory")) for n in names)
 
 
@@ -108,10 +115,18 @@ def test_versions_search_and_trash_use_the_dav_endpoints():
     class _Entry:
         props = {"fileid": "9"}
         is_collection, name, path, last_modified, etag, content_type, size = (
-            False, "a.txt", "a.txt", "", "", "", 2,
+            False,
+            "a.txt",
+            "a.txt",
+            "",
+            "",
+            "",
+            2,
         )
 
-    client._files_dav = type("D", (), {"propfind": lambda *a, **k: [_Entry()], "close": lambda s: None})()
+    client._files_dav = type(
+        "D", (), {"propfind": lambda *a, **k: [_Entry()], "close": lambda s: None}
+    )()
     rows = client.list_versions("a.txt")
     assert [r["version_id"] for r in rows] == ["200", "100"]
     assert client.restore_version("a.txt", "100") is True
@@ -125,13 +140,26 @@ def test_versions_search_and_trash_use_the_dav_endpoints():
 
 @pytest.mark.spec("CONN-NEXTCLOUD-AGENT-R005")
 def test_shares_cover_public_links_and_internal_grants():
-    client = _client({("POST", "/shares"): lambda: _Resp(200, _ocs({"id": 5, "url": "https://x/s/abc"}))})
-    share = client.create_share("Team/a.png", "public_link", password="pw1", expire_date="2026-12-01")
+    client = _client(
+        {
+            ("POST", "/shares"): lambda: _Resp(
+                200, _ocs({"id": 5, "url": "https://x/s/abc"})
+            )
+        }
+    )
+    share = client.create_share(
+        "Team/a.png", "public_link", password="pw1", expire_date="2026-12-01"
+    )
     assert share["url"].endswith("/s/abc")
     sent = client._session.calls[-1][2]["data"]
-    assert sent["shareType"] == 3 and sent["expireDate"] == "2026-12-01" and sent["sendMail"] == "false"
-    with pytest.raises(ValueError):
+    assert (
+        sent["shareType"] == 3
+        and sent["expireDate"] == "2026-12-01"
+        and sent["sendMail"] == "false"
+    )
+    with pytest.raises(RefusalError) as caught:
         client.create_share("Team", "group")
+    assert caught.value.reason == "share_with_required"
     client.create_share("Team", "group", share_with="staff", permissions=31)
     assert client._session.calls[-1][2]["data"]["shareWith"] == "staff"
     with pytest.raises(ValueError):
@@ -148,19 +176,31 @@ def test_event_invites_stay_drafts_unless_asked():
     client = _client(
         {
             ("PUT", ".ics"): put,
-            ("GET", "/cloud/user"): lambda: _Resp(200, _ocs({"email": "me@example.com"})),
+            ("GET", "/cloud/user"): lambda: _Resp(
+                200, _ocs({"email": "me@example.com"})
+            ),
         }
     )
     cal = "https://cloud.example/remote.php/dav/calendars/svc/work/"
-    result = client.create_event(cal, "Kickoff", "2026-11-20T15:00:00Z", attendees=["a@example.com"])
+    result = client.create_event(
+        cal, "Kickoff", "2026-11-20T15:00:00Z", attendees=["a@example.com"]
+    )
     method, url, kwargs = [c for c in client._session.calls if c[0] == "PUT"][-1]
     ics = kwargs["data"].decode()
     stored["ics"] = ics
     assert url.startswith(cal) and result["uid"] in url
     assert "SCHEDULE-AGENT=CLIENT" in ics.replace("\r\n ", "")
     assert kwargs["headers"]["If-None-Match"] == "*"
-    client.create_event(cal, "Real", "2026-11-20T15:00:00Z", attendees=["a@example.com"], send_invitations=True)
-    assert "SCHEDULE-AGENT" not in client._session.calls[-1][2]["data"].decode().replace("\r\n ", "")
+    client.create_event(
+        cal,
+        "Real",
+        "2026-11-20T15:00:00Z",
+        attendees=["a@example.com"],
+        send_invitations=True,
+    )
+    assert "SCHEDULE-AGENT" not in client._session.calls[-1][2][
+        "data"
+    ].decode().replace("\r\n ", "")
 
 
 @pytest.mark.spec("CONN-NEXTCLOUD-AGENT-R007")
@@ -186,9 +226,15 @@ def test_tasks_are_vtodos_and_complete_with_etag():
 def test_contacts_round_trip_as_vcards():
     client = _client({("PUT", ".vcf"): lambda: _Resp(201, headers={"ETag": '"c1"'})})
     book = "https://cloud.example/remote.php/dav/addressbooks/users/svc/contacts/"
-    made = client.create_contact(book, "Ada Lovelace", emails=["ada@example.com"], organization="Analytical")
+    made = client.create_contact(
+        book, "Ada Lovelace", emails=["ada@example.com"], organization="Analytical"
+    )
     vcf = client._session.calls[-1][2]["data"]
-    assert "FN:Ada Lovelace" in vcf and "ada@example.com" in vcf and made["uid"] in made["url"]
+    assert (
+        "FN:Ada Lovelace" in vcf
+        and "ada@example.com" in vcf
+        and made["uid"] in made["url"]
+    )
     with pytest.raises(ValueError):
         client.delete_contact("https://cloud.example/remote.php/dav/files/svc/x.vcf")
 
@@ -197,15 +243,18 @@ def test_contacts_round_trip_as_vcards():
 def test_talk_conversations_and_messages():
     client = _client(
         {
-            ("POST", "/api/v4/room"): lambda: _Resp(200, _ocs({"token": "abc123", "type": 2})),
+            ("POST", "/api/v4/room"): lambda: _Resp(
+                200, _ocs({"token": "abc123", "type": 2})
+            ),
             ("POST", "/api/v1/chat/abc123"): lambda: _Resp(201, _ocs({"id": 7})),
         }
     )
     room = client.create_conversation("ops", "group")
     assert client._session.calls[-1][2]["data"]["roomType"] == 2
     assert client.send_message(room["token"], "hi")["id"] == 7
-    with pytest.raises(ValueError):
+    with pytest.raises(RefusalError) as caught:
         client.send_message("../x", "hi")
+    assert caught.value.reason == "invalid_token"
 
 
 @pytest.mark.spec("CONN-NEXTCLOUD-AGENT-R010")
@@ -239,8 +288,9 @@ def test_activity_not_modified_reads_as_empty():
 @pytest.mark.spec("CONN-NEXTCLOUD-AGENT-R013")
 def test_admin_creates_users_into_groups():
     client = _client({("POST", "/cloud/users"): lambda: _Resp(200, _ocs({"id": "zz"}))})
-    with pytest.raises(ValueError):
+    with pytest.raises(RefusalError) as caught:
         client.create_user("zz")
+    assert caught.value.reason == "credential_required"
     client.create_user("zz", email="zz@example.com", groups=["staff"])
     assert client._session.calls[-1][2]["data"]["groups[]"] == ["staff"]
     with pytest.raises(ValueError):
@@ -252,8 +302,12 @@ def test_office_documents_open_in_the_matching_editor():
     client = _client(
         {
             ("POST", "/templates/create"): lambda: _Resp(200, _ocs({"fileid": 3})),
-            ("POST", "/richdocuments/api/v1/document"): lambda: _Resp(200, _ocs({"url": "https://x/direct/t"})),
-            ("POST", "/directEditing/open"): lambda: _Resp(200, _ocs({"url": "https://x/de/t"})),
+            ("POST", "/richdocuments/api/v1/document"): lambda: _Resp(
+                200, _ocs({"url": "https://x/direct/t"})
+            ),
+            ("POST", "/directEditing/open"): lambda: _Resp(
+                200, _ocs({"url": "https://x/de/t"})
+            ),
         }
     )
     client.create_document("Team/plan.docx")

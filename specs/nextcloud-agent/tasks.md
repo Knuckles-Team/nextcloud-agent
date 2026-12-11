@@ -19,3 +19,4 @@ Each task line reads `- [x] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [x] T013 [US2] CONN-NEXTCLOUD-AGENT-R013 User, group and app administration.
 - [x] T014 [US2] CONN-NEXTCLOUD-AGENT-R014 Office documents and collaborative editing.
 - [x] T015 [US2] CONN-NEXTCLOUD-AGENT-R015 One typed tool per operation.
+- [x] T016 [US1] CONN-NEXTCLOUD-AGENT-R016 Serve the scion-sdk 0.16 line: move the pin, relock, and bind the test.
