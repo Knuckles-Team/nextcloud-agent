@@ -13,7 +13,7 @@ _NS = {"d": "DAV:", "c": "urn:ietf:params:xml:ns:carddav"}
 def _card_fields(vcf: str) -> dict:
     try:
         card = vobject.readOne(vcf)
-    except Exception:  # noqa: BLE001 - a malformed card is reported, not raised
+    except Exception:  # a malformed card is reported, not raised
         return {"parse_error": True}
 
     def values(name: str) -> list[str]:

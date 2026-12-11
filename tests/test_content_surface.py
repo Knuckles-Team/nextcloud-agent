@@ -100,5 +100,6 @@ def test_contracts_cover_every_tool_prompt_and_skill():
 
 @pytest.mark.spec("CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R005")
 def test_sdk_surface_check_is_clean_when_available():
-    surface = pytest.importorskip("scion_sdk.testing.surface_check")
-    assert surface.surface_check("nextcloud_agent") == []
+    from scion_sdk.testing import surface_check
+
+    assert surface_check.surface_check("nextcloud_agent") == []
