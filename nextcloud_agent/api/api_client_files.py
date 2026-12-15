@@ -49,6 +49,66 @@ class NextcloudFiles(BaseApiClient):
             raise FileNotFoundError("Configured remote path was not found") from None
         return [_entry_dict(self.webdav_base, entry) for entry in entries]
 
+    def list_file_checksums(self, path: str = "") -> list[dict]:
+        """List the files under one folder with the checksums clients stored for them.
+
+        PROPFIND /remote.php/dav/files/{user}/{path}
+
+        The checksums are the ``oc:checksums`` array the server stores from client
+        uploads, one ``<algorithm>:<digest>`` entry per algorithm; folders carry no
+        checksum and are skipped, and a file the server stored no checksum for
+        reads an empty map.
+        """
+        self._get_full_url(path)  # the shared path guard
+        body = (
+            '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" '
+            f'xmlns:oc="{_OC}"><d:prop><d:resourcetype/><oc:fileid/>'
+            "<oc:checksums/></d:prop></d:propfind>"
+        )
+        root = parse_untrusted_xml(
+            self._dav_request(
+                "PROPFIND",
+                self._get_full_url(path),
+                body,
+                {"Depth": "1", "Content-Type": "application/xml"},
+            )
+        )
+        prefix = f"/remote.php/dav/files/{quote(self.username, safe='')}/"
+        rows: list[dict] = []
+        for response in root.findall("{DAV:}response"):
+            href = response.findtext("{DAV:}href", default="")
+            file_id = ""
+            checksums: dict[str, str] = {}
+            is_folder = False
+            for propstat in response.findall("{DAV:}propstat"):
+                if " 200 " not in f"{propstat.findtext('{DAV:}status', default='')} ":
+                    continue
+                prop = propstat.find("{DAV:}prop")
+                if prop is None:
+                    continue
+                for child in prop:
+                    tag = child.tag.rsplit("}", 1)[-1]
+                    if tag == "resourcetype":
+                        is_folder = child.find("{DAV:}collection") is not None
+                    elif tag == "fileid":
+                        file_id = (child.text or "").strip()
+                    elif tag == "checksums":
+                        checksums = _checksum_entries(child)
+            if is_folder:
+                continue
+            rows.append(
+                {
+                    "href": href,
+                    "path": unquote(href[len(prefix) :])
+                    if href.startswith(prefix)
+                    else href,
+                    "name": unquote(href.rstrip("/").rsplit("/", 1)[-1]),
+                    "file_id": file_id,
+                    "checksums": checksums,
+                }
+            )
+        return rows
+
     def read_file(self, path: str) -> bytes:
         """Download one file; the bytes come back base64-encoded.
 
@@ -345,3 +405,19 @@ def _responses(root) -> list[dict]:
                     row[key] = (child.text or "").strip()
         rows.append(row)
     return rows
+
+
+def _checksum_entries(prop) -> dict[str, str]:
+    """An ``oc:checksums`` array as one lower-case algorithm key per stored entry.
+
+    Each ``<oc:checksum>`` child carries ``<algorithm>:<digest>``; an entry without
+    a digest is skipped.
+    """
+    checksums: dict[str, str] = {}
+    for entry in prop:
+        if entry.tag != f"{{{_OC}}}checksum":
+            continue
+        algorithm, separator, digest = (entry.text or "").strip().partition(":")
+        if separator and digest.strip():
+            checksums[algorithm.strip().lower()] = digest.strip()
+    return checksums

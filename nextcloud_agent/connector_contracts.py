@@ -250,6 +250,12 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
                 refusals=(),
             ),
             ToolStep(
+                "nextcloud_list_file_checksums",
+                params=("path",),
+                result=("path", "name", "file_id", "checksums"),
+                refusals=(),
+            ),
+            ToolStep(
                 "nextcloud_read_file",
                 params=("path",),
                 result=("content_base64",),
@@ -1048,6 +1054,7 @@ LINKS: tuple[SurfaceLink, ...] = (
         "manage_files",
         tools=(
             "nextcloud_list_files",
+            "nextcloud_list_file_checksums",
             "nextcloud_read_file",
             "nextcloud_write_file",
             "nextcloud_create_folder",

@@ -20,3 +20,4 @@ Each task line reads `- [x] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [x] T014 [US2] CONN-NEXTCLOUD-AGENT-R014 Office documents and collaborative editing.
 - [x] T015 [US2] CONN-NEXTCLOUD-AGENT-R015 One typed tool per operation.
 - [x] T016 [US1] CONN-NEXTCLOUD-AGENT-R016 Serve the scion-sdk 0.17 line: move the pin, relock, and bind the test.
+- [x] T017 [US2] CONN-NEXTCLOUD-AGENT-R004.1 File checksums read through WebDAV.

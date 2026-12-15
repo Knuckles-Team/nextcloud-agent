@@ -138,6 +138,42 @@ def test_versions_search_and_trash_use_the_dav_endpoints():
     assert "%a%" in body and "image/%" in body and "/files/svc" in body
 
 
+@pytest.mark.spec("CONN-NEXTCLOUD-AGENT-R004.1")
+def test_file_checksums_read_through_propfind():
+    listing = (
+        '<d:multistatus xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns">'
+        "<d:response><d:href>/remote.php/dav/files/svc/</d:href><d:propstat><d:prop>"
+        "<d:resourcetype><d:collection/></d:resourcetype></d:prop>"
+        "<d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>"
+        "<d:response><d:href>/remote.php/dav/files/svc/a.txt</d:href><d:propstat><d:prop>"
+        "<d:resourcetype/><oc:fileid>9</oc:fileid>"
+        "<oc:checksums><oc:checksum>md5:6f5902ac237024bdd0c176cb93063dc4</oc:checksum>"
+        "<oc:checksum>SHA256:a948904f2f0f479b8f8197694b30184b0d2ed1c1cd2a1ec0fb85d299a192a447</oc:checksum>"
+        "</oc:checksums></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat>"
+        "</d:response>"
+        "<d:response><d:href>/remote.php/dav/files/svc/sub/</d:href><d:propstat><d:prop>"
+        "<d:resourcetype><d:collection/></d:resourcetype></d:prop>"
+        "<d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>"
+        "<d:response><d:href>/remote.php/dav/files/svc/b.log</d:href><d:propstat><d:prop>"
+        "<d:resourcetype/><oc:fileid>10</oc:fileid></d:prop>"
+        "<d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>"
+        "</d:multistatus>"
+    )
+    client = _client({("PROPFIND", "/files/svc/"): lambda: _Resp(207, listing)})
+    rows = client.list_file_checksums("")
+    assert [row["name"] for row in rows] == ["a.txt", "b.log"]
+    assert rows[0]["file_id"] == "9" and rows[0]["path"] == "a.txt"
+    assert rows[0]["checksums"] == {
+        "md5": "6f5902ac237024bdd0c176cb93063dc4",
+        "sha256": "a948904f2f0f479b8f8197694b30184b0d2ed1c1cd2a1ec0fb85d299a192a447",
+    }
+    assert rows[1]["checksums"] == {}
+    _, url, kwargs = [c for c in client._session.calls if c[0] == "PROPFIND"][-1]
+    assert url == "https://cloud.example/remote.php/dav/files/svc/"
+    assert kwargs["headers"]["Depth"] == "1"
+    assert "<oc:checksums/>" in kwargs["data"]
+
+
 @pytest.mark.spec("CONN-NEXTCLOUD-AGENT-R005")
 def test_shares_cover_public_links_and_internal_grants():
     client = _client(

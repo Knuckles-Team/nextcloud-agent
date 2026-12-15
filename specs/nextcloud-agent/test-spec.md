@@ -32,10 +32,12 @@ Live proof against the deployed instance (2026-11-06) is recorded in the operati
 
 ## Row test entries
 
+- `CONN-NEXTCLOUD-AGENT-R004.1`: `tests/test_business_surface.py::test_file_checksums_read_through_propfind` — the `Depth: 1` PROPFIND answer parses into one record per file with its checksums keyed by lower-case algorithm; folders are skipped and a file without stored checksums reads an empty map.
 - `CONN-NEXTCLOUD-AGENT-R016`: `tests/test_scion_0_17.py::test_the_scion_sdk_0_17_line_is_served` — parses pyproject.toml, asserts every scion-sdk requirement holds >=0.17.1,<0.18, reads uv.lock for a resolved 0.17.x scion-sdk, and imports the SDK RefusalError the served refusals ride on.
 
 ## Failure modes
 
 | Row | Invalid input | Missing dependency | Concurrency or race | Partial failure | Retry and idempotency | Timeout or limit | Authz boundary | Upgrade, migration, rollback |
 |---|---|---|---|---|---|---|---|---|
+| `CONN-NEXTCLOUD-AGENT-R004.1` | n/a: the shared path guard refuses an invalid remote path before the request | n/a: the read needs only the configured account | n/a: the read is one request with no shared state | n/a: the listing parses whole or the request fails | n/a: the read is pure and replays identically | n/a: one PROPFIND per call | n/a: the read rides the configured account credential | `CONN-NEXTCLOUD-AGENT-R004.1` (the read is additive; a rollback removes the method and the row) |
 | `CONN-NEXTCLOUD-AGENT-R016` | n/a: the row reads a manifest and a lock, it takes no input | n/a: the dependency set is fixed by pyproject.toml | n/a: resolution is single-threaded at build time | n/a: the manifest and the lock resolve whole or not at all | n/a: reading them is a pure read | n/a: no I/O beyond the local files | n/a: the row holds no credential | `CONN-NEXTCLOUD-AGENT-R016` (the bound test fails when a pin leaves the 0.17 line or the lock resolves another line) |

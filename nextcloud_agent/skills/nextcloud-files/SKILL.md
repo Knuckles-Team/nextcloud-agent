@@ -47,6 +47,7 @@ tools ask for confirmation (pass `confirm=true` only after the person agreed).
 | Tool | Arguments | Purpose |
 |------|-----------|---------|
 | `nextcloud_list_files` | path? | List the files and folders in one folder (PROPFIND, depth 1). |
+| `nextcloud_list_file_checksums` | path? | List the files under one folder with the checksums clients stored for them (PROPFIND, depth 1). |
 | `nextcloud_read_file` | path | Download one file; the bytes come back base64-encoded. |
 | `nextcloud_write_file` | path, content, overwrite?, encoding? | Upload one file, creating missing parent folders. |
 | `nextcloud_create_folder` | path | Create one folder. |
