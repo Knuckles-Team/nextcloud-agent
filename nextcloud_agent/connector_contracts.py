@@ -519,6 +519,12 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
                 refusals=(),
             ),
             ToolStep(
+                "nextcloud_list_contact_emails",
+                params=("address_book_url",),
+                result=("href", "full_name", "emails"),
+                refusals=(),
+            ),
+            ToolStep(
                 "nextcloud_get_contact",
                 params=("contact_url",),
                 result=("full_name", "etag", "vcard"),
@@ -1114,6 +1120,7 @@ LINKS: tuple[SurfaceLink, ...] = (
         tools=(
             "nextcloud_list_address_books",
             "nextcloud_list_contacts",
+            "nextcloud_list_contact_emails",
             "nextcloud_get_contact",
             "nextcloud_create_contact",
             "nextcloud_update_contact",
@@ -1221,12 +1228,15 @@ LINKS: tuple[SurfaceLink, ...] = (
         "ingest_nextcloud",
         tools=(
             "nextcloud_list_files",
+            "nextcloud_list_file_checksums",
             "nextcloud_list_shares",
             "nextcloud_list_notes",
             "nextcloud_list_boards",
             "nextcloud_list_conversations",
             "nextcloud_list_calendars",
+            "nextcloud_list_events",
             "nextcloud_list_address_books",
+            "nextcloud_list_contact_emails",
         ),
         prompts=("operator", "file_steward"),
         skills=("nextcloud-ingest",),

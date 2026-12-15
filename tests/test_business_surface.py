@@ -351,6 +351,58 @@ def test_contacts_round_trip_as_vcards():
         client.delete_contact("https://cloud.example/remote.php/dav/files/svc/x.vcf")
 
 
+@pytest.mark.spec("CONN-NEXTCLOUD-AGENT-R008.1")
+def test_contact_emails_read_per_card():
+    ada = (
+        "BEGIN:VCARD\r\nVERSION:4.0\r\nUID:c1\r\nFN:Ada Lovelace\r\n"
+        "EMAIL;TYPE=work:ada@example.com\r\n"
+        "EMAIL;type=INTERNET,PERSONAL:ada@home.example\r\n"
+        "END:VCARD\r\n"
+    )
+    grace = (
+        "BEGIN:VCARD\r\nVERSION:4.0\r\nUID:c2\r\nFN:Grace Hopper\r\n"
+        "TEL:+1-555-0100\r\nEND:VCARD\r\n"
+    )
+    broken = "BEGIN:VCARD\r\nVERSION:4.0\r\nUID:c3\r\nFN:Broken\r\nEMAIL;TYPE=work:\r\n"
+    listing = (
+        '<d:multistatus xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:carddav">'
+        + "".join(
+            '<d:response><d:href>/remote.php/dav/addressbooks/users/svc/contacts/'
+            + uid
+            + '.vcf</d:href><d:propstat><d:prop><d:getetag>"e"</d:getetag>'
+            "<c:address-data>"
+            + data
+            + "</c:address-data></d:prop>"
+            '<d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>'
+            for uid, data in (("c1", ada), ("c2", grace), ("c3", broken))
+        )
+        + "</d:multistatus>"
+    )
+    client = _client(
+        {
+            ("REPORT", "/addressbooks/users/svc/contacts/"): lambda: _Resp(
+                207, listing
+            )
+        }
+    )
+    rows = client.list_contact_emails(
+        "https://cloud.example/remote.php/dav/addressbooks/users/svc/contacts/"
+    )
+    assert [row["href"] for row in rows] == [
+        "/remote.php/dav/addressbooks/users/svc/contacts/c1.vcf"
+    ]
+    assert rows[0]["full_name"] == "Ada Lovelace"
+    assert rows[0]["emails"] == [
+        {"type": "work", "address": "ada@example.com"},
+        {"type": "internet,personal", "address": "ada@home.example"},
+    ]
+    # the listing keeps its shape: raw strings stay in list_contacts
+    listed = client.list_contacts(
+        "https://cloud.example/remote.php/dav/addressbooks/users/svc/contacts/"
+    )
+    assert listed[0]["emails"] == ["ada@example.com", "ada@home.example"]
+
+
 @pytest.mark.spec("CONN-NEXTCLOUD-AGENT-R009")
 def test_talk_conversations_and_messages():
     client = _client(

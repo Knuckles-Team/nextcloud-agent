@@ -60,6 +60,32 @@ def _build_card(
     return card.serialize()
 
 
+def _email_records(vcf: str) -> tuple[str, list[dict]]:
+    """The full name and the email entries of one vCard (RFC 6350 6.4.2).
+
+    One ``{"type", "address"}`` entry per EMAIL property, ``type`` the
+    lower-cased TYPE parameter; a malformed card reads no name and no
+    emails rather than raising.
+    """
+    try:
+        card = vobject.readOne(vcf)
+    except Exception:  # a malformed card carries no readable field
+        return "", []
+    names = card.contents.get("fn")
+    full_name = str(names[0].value) if names else ""
+    emails: list[dict] = []
+    for item in card.contents.get("email", []):
+        address = str(item.value).strip()
+        if not address:
+            continue
+        kinds: list[str] = []
+        for key, value in item.params.items():
+            if key.upper() == "TYPE":
+                kinds.extend(value if isinstance(value, list) else [value])
+        emails.append({"type": ",".join(kinds).lower(), "address": address})
+    return full_name, emails
+
+
 class NextcloudContacts(BaseApiClient):
     """Address books and contacts (vCard) over CardDAV."""
 
@@ -95,8 +121,8 @@ class NextcloudContacts(BaseApiClient):
                 )
         return books
 
-    def list_contacts(self, address_book_url: str) -> list[dict]:
-        """List the contacts of one address book with name, emails, phones and organization.
+    def _cards(self, address_book_url: str) -> list[tuple[str, str, str]]:
+        """One (href, vCard text, etag) triple per addressbook-query response.
 
         REPORT /remote.php/dav/addressbooks/users/{user}/{book}
         """
@@ -112,24 +138,61 @@ class NextcloudContacts(BaseApiClient):
                 {"Depth": "1", "Content-Type": "application/xml; charset=utf-8"},
             )
         )
-        contacts = []
+        cards = []
         for resp in root.findall("d:response", _NS):
             href = resp.findtext("d:href", namespaces=_NS)
             data = resp.findtext("d:propstat/d:prop/c:address-data", namespaces=_NS)
             if not href or not data:
                 continue
+            cards.append(
+                (
+                    href,
+                    data,
+                    resp.findtext(
+                        "d:propstat/d:prop/d:getetag", default="", namespaces=_NS
+                    ),
+                )
+            )
+        return cards
+
+    def list_contacts(self, address_book_url: str) -> list[dict]:
+        """List the contacts of one address book with name, emails, phones and organization.
+
+        REPORT /remote.php/dav/addressbooks/users/{user}/{book}
+        """
+        contacts = []
+        for href, data, etag in self._cards(address_book_url):
             row = _card_fields(data)
             row.update(
                 {
                     "href": href,
                     "url": self._get_absolute_url(href),
-                    "etag": resp.findtext(
-                        "d:propstat/d:prop/d:getetag", default="", namespaces=_NS
-                    ),
+                    "etag": etag,
                 }
             )
             contacts.append(row)
         return contacts
+
+    def list_contact_emails(self, address_book_url: str) -> list[dict]:
+        """List the contacts of one address book with their email properties.
+
+        REPORT /remote.php/dav/addressbooks/users/{user}/{book}
+
+        One record per contact that carries at least one email: ``href``,
+        ``full_name`` and ``emails`` — one ``{"type", "address"}`` entry
+        per EMAIL property, ``type`` the lower-cased TYPE parameter. The
+        emails stay a list of mappings, so the source sync drops them
+        from entity properties and a raw address never becomes a stored
+        property; the identity-alias link key is the only place an
+        address reaches the graph.
+        """
+        records = []
+        for href, data, _etag in self._cards(address_book_url):
+            full_name, emails = _email_records(data)
+            if not emails:
+                continue
+            records.append({"href": href, "full_name": full_name, "emails": emails})
+        return records
 
     def get_contact(self, contact_url: str) -> dict:
         """Read one contact: parsed fields, etag and the raw vCard.

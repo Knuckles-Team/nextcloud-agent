@@ -44,6 +44,7 @@ tools ask for confirmation (pass `confirm=true` only after the person agreed).
 |------|-----------|---------|
 | `nextcloud_list_address_books` |  | List the account's address books. |
 | `nextcloud_list_contacts` | address_book_url | List the contacts of one address book with name, emails, phones and organization. |
+| `nextcloud_list_contact_emails` | address_book_url | List the contacts of one address book with their email properties, as the identity-alias key feed. |
 | `nextcloud_get_contact` | contact_url | Read one contact: parsed fields, etag and the raw vCard. |
 | `nextcloud_create_contact` | address_book_url, full_name, emails?, phones?, organization?, title?, note? | Create one contact in an address book. |
 | `nextcloud_update_contact` | contact_url, full_name?, emails?, phones?, organization?, title?, note? | Change one contact; omitted fields keep their value. Guarded by the etag. |
