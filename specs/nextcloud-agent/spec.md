@@ -73,3 +73,28 @@ An agent runs the business's collaboration work through typed tools: files with 
 | FR-001 | `CONN-NEXTCLOUD-AGENT-R001`, `CONN-NEXTCLOUD-AGENT-R002` | plan.md Phase 1 | T-001, T-002 | landed |
 | FR-002 | `CONN-NEXTCLOUD-AGENT-R003` | plan.md Phase 1 | T-003 | landed |
 | FR-003 | `CONN-NEXTCLOUD-AGENT-R004`–`R015` | plan.md Phase 1 | T-004–T-015 | landed |
+
+## Cross-connector use cases
+
+Nextcloud files, calendar events and contact cards join the records other fleet connectors serve through the shared media key of the media-library link, the shared process key of the process-instance link and the shared person key of the identity-alias link. The edges are declared in `nextcloud_agent/connector_sources.py` and specified in `CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R008` through `R010`; each competency question joins them with the classes of at least two other fleet connectors.
+
+### CQ-1 Which Nextcloud files are the same media item as a Jellyfin or immich library item?
+
+- Join keys: media:{sha256} from the file's stored SHA-256 checksum, lower-case (contract media-library-link); jellyfin-mcp, immich-api, hdhomerun-mcp, owncast-agent, rom-manager, audiobookshelf-mcp and media-downloader carry the same key from their media checksums
+- OWL: File hasLinkKey LinkKey; the derived property sameMediaItem joins every file to the media items that share the key node
+- SHACL: every file record carries at most one hasLinkKey whose key starts with media: and holds a 64-hex SHA-256
+- UQL: SELECT ?f ?m WHERE { ?f core:sameMediaItem ?m . ?f a :File }
+
+### CQ-2 Which process definitions do Nextcloud calendar events load, and which events does a camunda process run?
+
+- Join keys: process:{definition} from the event category, lower-case (contract process-instance-link); camunda-mcp and archimate-mcp anchor the same key on their process definitions, leanix-agent and microsoft-agent reference it
+- OWL: CalendarEvent loadsProcess LinkKey; ProcessDefinition hasLinkKey LinkKey; the derived property loadsProcess is a property chain over hasLinkKey and loadsProcess
+- SHACL: a reference edge of an event emits loadsProcess, never hasLinkKey, and its key starts with process:
+- UQL: SELECT ?e ?p WHERE { ?e core:loadsProcess ?p . ?p a :ProcessDefinition }
+
+### CQ-3 Which Nextcloud contacts are the same person as a Microsoft user or a GitHub author?
+
+- Join keys: person:{digest} from each lower-case contact email, keyed with the tenant pseudonymization key (contract identity-alias-links); microsoft-agent users, github-agent persons, keycloak-agent users and immich-api person records carry the same key from their mail address
+- OWL: ContactCard hasLinkKey LinkKey; Person hasLinkKey LinkKey; aliasOf entails owl:sameAs over the shared key node
+- SHACL: a contact with no email carries no hasLinkKey, and no key holds the address itself
+- UQL: SELECT ?c ?u WHERE { ?c core:aliasOf ?u . ?u a :Person }
