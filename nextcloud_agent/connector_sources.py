@@ -93,6 +93,73 @@ SOURCES: tuple[Any, ...] = (
         text_field="displayname",
         title_field="displayname",
     ),
+    source_meta(
+        tool="nextcloud_list_file_checksums",
+        source_id="nextcloud-file-checksums",
+        record_type="File",
+        id_field="file_id",
+        preset={"doc_type": "file", "params_style": "args"},
+        records_path="",
+        server="nextcloud-mcp",
+        text_field="name",
+        title_field="name",
+        edges=[
+            {
+                "relationship": "hasLinkKey",
+                "target_field": "checksums.sha256",
+                "contract": "media-library-link",
+                "role": "peer",
+            }
+        ],
+    ),
+    source_meta(
+        tool="nextcloud_list_events",
+        source_id="nextcloud-calendar-events",
+        record_type="CalendarEvent",
+        id_field="href",
+        preset={"doc_type": "calendar_event", "params_style": "args"},
+        records_path="",
+        server="nextcloud-mcp",
+        text_field="summary",
+        title_field="summary",
+        for_each={
+            "source": "nextcloud-calendars",
+            "argument": "calendar_url",
+            "field": "url",
+        },
+        edges=[
+            {
+                "relationship": "loadsProcess",
+                "target_field": "categories",
+                "contract": "process-instance-link",
+                "role": "reference",
+            }
+        ],
+    ),
+    source_meta(
+        tool="nextcloud_list_contact_emails",
+        source_id="nextcloud-contact-emails",
+        record_type="ContactCard",
+        id_field="href",
+        preset={"doc_type": "contact_card", "params_style": "args"},
+        records_path="",
+        server="nextcloud-mcp",
+        text_field="full_name",
+        title_field="full_name",
+        for_each={
+            "source": "nextcloud-address-books",
+            "argument": "address_book_url",
+            "field": "url",
+        },
+        edges=[
+            {
+                "relationship": "hasLinkKey",
+                "target_field": "emails.address",
+                "contract": "identity-alias-links",
+                "role": "peer",
+            }
+        ],
+    ),
 )
 
 SCHEMA_VERSION = 2
@@ -128,6 +195,7 @@ SCHEMA_MAPPINGS: dict[str, Any] = {
     "TalkConversation": {"field_sets": [], "ontology_class": "TalkConversation"},
     "NextcloudCalendar": {"field_sets": [], "ontology_class": "NextcloudCalendar"},
     "AddressBook": {"field_sets": [], "ontology_class": "AddressBook"},
+    "ContactCard": {"field_sets": [], "ontology_class": "ContactCard"},
 }
 
 RESOURCES: tuple[dict[str, str], ...] = (
@@ -164,4 +232,5 @@ RESOURCES: tuple[dict[str, str], ...] = (
         "name": "NextcloudCalendar",
     },
     {"id_prefix": "addressbook", "label": "Address Book", "name": "AddressBook"},
+    {"id_prefix": "contactcard", "label": "Contact Card", "name": "ContactCard"},
 )

@@ -11,3 +11,6 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [x] T005 [US1] CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R005 Surface contracts.
 - [x] T006 [US2] CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R006 The pack extends only the core ontology.
 - [ ] T007 CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R007 Serve the surface through the package aggregator: keep the declaration module as the re-export, keep the served surface byte-identical and bind the differential test.
+- [x] T008 [US1] CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R008 File records are peers of the media-library link.
+- [x] T009 [US1] CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R009 Calendar events reference the process definitions they load.
+- [x] T010 [US1] CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R010 Contact cards are peers of the identity-alias link.

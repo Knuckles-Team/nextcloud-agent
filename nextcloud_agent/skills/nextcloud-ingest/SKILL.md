@@ -2,9 +2,10 @@
 name: nextcloud-ingest
 skill_type: skill
 description: >-
-  Federate Nextcloud records into the knowledge graph through the connector's declared sources:
-  files and folders, shares, notes, Deck boards, Talk conversations, calendars and address books.
-  Use when the agent must make Nextcloud data queryable in the graph or refresh it. Do NOT use to
+  Federate Nextcloud records into the knowledge graph through the declared sources:
+  files and folders, shares, notes, Deck boards, Talk conversations, calendars and address books,
+  file checksums, calendar events and contact emails.
+  Use when the agent must make Nextcloud data queryable in the graph. Do NOT use to
   download or move a file (nextcloud-files) or to change shares (nextcloud-shares).
 license: MIT
 tags: [nextcloud, ingest, knowledge-graph, mcp]
@@ -27,6 +28,9 @@ upserts the records. The connector itself holds no ingest tool.
 | `nextcloud-talk-conversations` | `nextcloud_list_conversations` | conversation (`token`) | `:TalkConversation` |
 | `nextcloud-calendars` | `nextcloud_list_calendars` | calendar (`href`) | `:NextcloudCalendar` |
 | `nextcloud-address-books` | `nextcloud_list_address_books` | address book (`href`) | `:AddressBook` |
+| `nextcloud-file-checksums` | `nextcloud_list_file_checksums` | file with its stored checksums (`file_id`) | `:File` |
+| `nextcloud-calendar-events` | `nextcloud_list_events` | calendar event (`href`), one sweep per calendar | `:CalendarEvent` |
+| `nextcloud-contact-emails` | `nextcloud_list_contact_emails` | contact card with its emails (`href`), one sweep per address book | `:ContactCard` |
 
 ## Steps
 
@@ -51,6 +55,12 @@ upserts the records. The connector itself holds no ingest tool.
 ## Gotchas
 - Where each record family lives (store, protocol, read tool, route parameter and federation key) is
   declared in the connector's data locations and served in its surface ontology.
+- The checksums, events and contact-email sources carry link edges into the fleet link contracts
+  (`media-library-link`, `process-instance-link`, `identity-alias-links`), so records join the
+  media, process and person nodes other connectors mint. A value that is no key refuses that one
+  edge, never the run.
+- Contact emails reach the graph only as the tenant-keyed person key: a raw address is never
+  stored as a record property.
 - File bytes are not copied into the graph by a listing; a document's text is extracted only when the
   platform's media ingestion reads the file.
 - Records carry the connected account's view: only what that account can see is ingested.
