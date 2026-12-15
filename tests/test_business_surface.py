@@ -239,6 +239,82 @@ def test_event_invites_stay_drafts_unless_asked():
     ].decode().replace("\r\n ", "")
 
 
+@pytest.mark.spec("CONN-NEXTCLOUD-AGENT-R006.1")
+def test_event_records_carry_categories():
+    def ics(body: str) -> str:
+        return (
+            "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:x\r\n"
+            + body
+            + "END:VCALENDAR\r\n"
+        )
+
+    def multistatus(calendars: str, entries: list[tuple[str, str]]) -> str:
+        return (
+            f'<d:multistatus xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">'
+            + "".join(
+                f"<d:response><d:href>/remote.php/dav/calendars/svc/{calendars}/"
+                + uid
+                + '.ics</d:href><d:propstat><d:prop><d:getetag>"e"</d:getetag>'
+                "<c:calendar-data>"
+                + data
+                + "</c:calendar-data></d:prop>"
+                '<d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>'
+                for uid, data in entries
+            )
+            + "</d:multistatus>"
+        )
+
+    events_listing = multistatus(
+        "work",
+        [
+            (
+                "e1",
+                ics(
+                    "BEGIN:VEVENT\r\nUID:e1\r\nSUMMARY:Deploy\r\n"
+                    "DTSTAMP:20261106T000000Z\r\nDTSTART:20261120T150000Z\r\n"
+                    "DTEND:20261120T160000Z\r\n"
+                    "CATEGORIES:process:deploy, workshop\r\n"
+                    "END:VEVENT\r\n"
+                ),
+            ),
+            (
+                "e2",
+                ics(
+                    "BEGIN:VEVENT\r\nUID:e2\r\nSUMMARY:Sync\r\n"
+                    "DTSTAMP:20261106T000000Z\r\nDTSTART:20261121T090000Z\r\n"
+                    "DTEND:20261121T100000Z\r\nEND:VEVENT\r\n"
+                ),
+            ),
+        ],
+    )
+    tasks_listing = multistatus(
+        "tasks",
+        [
+            (
+                "t1",
+                ics(
+                    "BEGIN:VTODO\r\nUID:t1\r\nSUMMARY:Ship\r\n"
+                    "STATUS:NEEDS-ACTION\r\nDTSTAMP:20261106T000000Z\r\n"
+                    "END:VTODO\r\n"
+                ),
+            )
+        ],
+    )
+    client = _client(
+        {
+            ("REPORT", "/calendars/svc/work/"): lambda: _Resp(207, events_listing),
+            ("REPORT", "/calendars/svc/tasks/"): lambda: _Resp(207, tasks_listing),
+        }
+    )
+    events = client.list_events("https://cloud.example/remote.php/dav/calendars/svc/work/")
+    assert [row["uid"] for row in events] == ["e1", "e2"]
+    assert events[0]["categories"] == ["process:deploy", "workshop"]
+    assert events[1]["categories"] == []
+    tasks = client.list_tasks("https://cloud.example/remote.php/dav/calendars/svc/tasks/")
+    assert [row["uid"] for row in tasks] == ["t1"]
+    assert "categories" not in tasks[0]
+
+
 @pytest.mark.spec("CONN-NEXTCLOUD-AGENT-R007")
 def test_tasks_are_vtodos_and_complete_with_etag():
     todo = (

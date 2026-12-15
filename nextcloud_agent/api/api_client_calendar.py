@@ -46,6 +46,27 @@ def _time(component, key: str) -> str:
     return value.dt.isoformat()
 
 
+def _categories(component) -> list[str]:
+    """The CATEGORIES property (RFC 5545 3.8.1.2) as trimmed strings.
+
+    The parser hands the property over as a vCategory — an iterable of
+    vText entries, one per comma-separated value — so repeated and
+    multi-value categories both read; a bare text value stays one entry,
+    and an event without the property reads an empty list.
+    """
+    value = component.get("CATEGORIES")
+    if value is None:
+        return []
+    entries = [value] if isinstance(value, str) else list(value)
+    categories: list[str] = []
+    for entry in entries:
+        for part in str(entry).split(","):
+            part = part.strip()
+            if part:
+                categories.append(part)
+    return categories
+
+
 def _summary(ics: str, kind: str) -> dict:
     """The fields an agent needs from one calendar object."""
     try:
@@ -63,6 +84,7 @@ def _summary(ics: str, kind: str) -> dict:
         if kind == "VEVENT":
             row["start"] = _time(component, "DTSTART")
             row["end"] = _time(component, "DTEND")
+            row["categories"] = _categories(component)
             attendees = component.get("ATTENDEE") or []
             if not isinstance(attendees, list):
                 attendees = [attendees]
