@@ -61,3 +61,28 @@ The fleet operator and the engine rely on this behaviour of ``: its pack adds te
 |---|---|---|---|---|
 | FR-001 | `CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R001` | plan.md Production caller chain | T-001 | tests/test_default_content_surfaces.py::test_default_content_surfaces |
 | FR-002 | `CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R006` | plan.md Production caller chain | T-006 | tests/test_ontology_extends_core.py::test_pack_declares_no_core_term |
+
+## Cross-connector use cases
+
+The shopping-list tasks this connector serves join the recipe items other fleet connectors serve through the shared item key of the `shopping-item-link` contract.
+
+### CQ-1 Which recipe items does a shopping-list task need?
+
+- Join keys: the shared item key node `linkkey:shopping-item-link:item:<name>` that the task and the recipe ingredient both carry.
+- OWL: the task and the ingredient reach the key through `hasLinkKey`; the engine derives `listsItem` from the shared key.
+- SHACL: every shopping-list task carries at most one `hasLinkKey` edge per named item; an ambiguous name carries none.
+- UQL: SELECT ?task ?item WHERE { ?task listsItem ?item }.
+
+### CQ-2 Which shopping-list tasks name an item no recipe covers?
+
+- Join keys: the shared item key node of the task, compared with the item key nodes of the recipe ingredients.
+- OWL: a task whose key node no recipe ingredient shares has no `listsItem` edge.
+- SHACL: every task without a `listsItem` edge is reported as not connected, never dropped.
+- UQL: SELECT ?task WHERE { ?task a nextcloud:Task . FILTER NOT EXISTS { ?task listsItem ?item } }.
+
+### CQ-3 Which shopping-list tasks wait for a person to confirm their item?
+
+- Join keys: the candidate item keys the connector reported for an ambiguous task summary.
+- OWL: an ambiguous summary carries no key node; its candidates are a suggestion, and a confirmation becomes an approved edge.
+- SHACL: no task carries a key and a suggestion for the same item at once.
+- UQL: SELECT ?task WHERE { ?task nextcloud:hasItemSuggestion ?candidate }.
