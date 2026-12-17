@@ -11,3 +11,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [x] T005 [US1] CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R005 Surface contracts.
 - [x] T006 [US2] CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R006 The pack extends only the core ontology.
 - [ ] T007 CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R007 Serve the surface through the package aggregator: keep the declaration module as the re-export, keep the served surface byte-identical and bind the differential test.
+- [ ] T008 [US1] CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R008 The connector declares what it provides to the core.
