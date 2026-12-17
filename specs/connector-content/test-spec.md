@@ -10,6 +10,12 @@ Governing spec: [spec.md](spec.md).
 | T-004 | `CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R004` | `tests/test_content_surface.py::test_skills_name_only_served_tools` | A skill per domain plus the asset-publishing workflow. |
 | T-005 | `CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R005` | `tests/test_content_surface.py::test_contracts_cover_every_tool_prompt_and_skill` | Every served tool is a contract step with result fields; every prompt and skill is linked; every location's read tool is served. |
 | T-006 | `CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R006` | `tests/test_ontology_extends_core.py::test_pack_declares_no_core_term` | The served Turtle declares none of the listed core terms. |
+| T-007 | `CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R008` | `tests/test_agent_rows.py` | The prompt `asset_publisher` has exactly one row and the row names only tools the prompt holds. |
+| T-008 | `CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R009` | `tests/test_agent_rows.py` | The prompt `file_steward` has exactly one row and the row names only tools the prompt holds. |
+| T-009 | `CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R010` | `tests/test_agent_rows.py` | The prompt `office_coordinator` has exactly one row and the row names only tools the prompt holds. |
+| T-010 | `CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R011` | `tests/test_agent_rows.py` | The prompt `operator` has exactly one row and the row names only tools the prompt holds. |
+| T-011 | `CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R012` | `tests/test_agent_rows.py` | The prompt `project_coordinator` has exactly one row and the row names only tools the prompt holds. |
+| T-012 | `CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R013` | `tests/test_agent_rows.py` | The prompt `workspace_admin` has exactly one row and the row names only tools the prompt holds. |
 
 ## Negative and boundary cases
 

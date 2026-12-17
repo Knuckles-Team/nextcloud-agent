@@ -277,6 +277,12 @@ None. The constitution check passed.
 
 - `CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R001`: `nextcloud-mcp` in `pyproject.toml` runs `scion_sdk.cli:serve`, which builds the server from the `scion_sdk.connector` entry point `nextcloud_agent:connector` (`nextcloud_agent/__init__.py:6`); the SDK `Connector` then lists the packaged skills, ontology and prompts.
 - `CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R006`: the ontology loader reads `nextcloud_agent/ontology/` at server start; the engine imports the served pack and finds no redeclared core term.
+- `CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R008`: MCP `prompts/list` -> `nextcloud_agent/prompts/asset_publisher.json` served by the SDK from the package.
+- `CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R009`: MCP `prompts/list` -> `nextcloud_agent/prompts/file_steward.json` served by the SDK from the package.
+- `CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R010`: MCP `prompts/list` -> `nextcloud_agent/prompts/office_coordinator.json` served by the SDK from the package.
+- `CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R011`: MCP `prompts/list` -> `nextcloud_agent/prompts/operator.json` served by the SDK from the package.
+- `CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R012`: MCP `prompts/list` -> `nextcloud_agent/prompts/project_coordinator.json` served by the SDK from the package.
+- `CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R013`: MCP `prompts/list` -> `nextcloud_agent/prompts/workspace_admin.json` served by the SDK from the package.
 
 ## Cross-repo seams
 
