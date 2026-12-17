@@ -1377,3 +1377,12 @@ ROLES: tuple[BusinessRole, ...] = (
         description="Keeps the file tree organized, versioned and safely shared.",
     ),
 )
+
+#: What each served tool does: read, write (adds or edits, recoverable) or destructive
+#: (overwrites, deletes, sends, runs code or changes access); served as the tool's annotations.
+EFFECTS = {
+    "nextcloud_copy_item": "write",
+    "nextcloud_create_calendar": "write",
+    "nextcloud_create_folder": "write",
+    "nextcloud_move_item": "write",
+}
