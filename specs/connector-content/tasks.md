@@ -17,3 +17,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T011 [US1] CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R011 Nextcloud Operator agent.
 - [ ] T012 [US1] CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R012 Project Coordinator agent.
 - [ ] T013 [US1] CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R013 Workspace Administrator agent.
+- [ ] T014 [US1] CONN-NEXTCLOUD-AGENT-CONNECTOR-CONTENT-R014 The connector declares what it provides to the core.
