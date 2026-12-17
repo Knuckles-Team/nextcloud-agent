@@ -20,6 +20,27 @@ skill whose certification or tool-schema fingerprint does not match the
 installed package. Use the compact/intent-oriented tool surface for delegated
 agents; expose verbose per-operation tools only for compatibility or debugging.
 
+## Connecting to your Nextcloud server
+
+The connector reads `NEXTCLOUD_URL`, `NEXTCLOUD_USERNAME` and `NEXTCLOUD_PASSWORD`
+(use an app password for the account, not its login password). It enforces these
+rules on every request:
+
+- The URL must be `http` or `https`, must not carry credentials or a fragment (the base
+  URL also no query), and must be at most 8,192 characters.
+- Plain `http` is accepted only for loopback addresses (`localhost`, `127.0.0.1`,
+  `::1`). To reach a server on your own network over plain `http`, list its host in
+  `NEXTCLOUD_ALLOWED_PRIVATE_HOSTS` (comma-separated, no default). Prefer `https`.
+- Every request stays on the configured origin (scheme, host and port); a request
+  to any other origin is refused.
+- Redirects are never followed; a redirect response is treated as an error, so
+  point `NEXTCLOUD_URL` at the final address.
+- Requests use a 10 second connect timeout and a read timeout of 30 to 120 seconds
+  depending on the operation. Proxy settings from the environment are ignored.
+- Responses from the WebDAV, CalDAV and CardDAV surfaces are parsed as XML with
+  hard limits (8 MiB, nesting depth 64, 100,000 elements); larger or deeper
+  documents are rejected.
+
 ## Runtime values and secrets
 
 - Supply service endpoints, tenant identifiers, credentials, and model keys
