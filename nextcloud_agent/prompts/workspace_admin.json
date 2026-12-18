@@ -143,7 +143,14 @@
         "sending calendar invitations (send_invitations=true)",
         "write or share permission wider than read",
         "creating or deleting accounts and groups",
-        "enabling or disabling apps"
+        "enabling or disabling apps",
+        "call nextcloud_delete_group",
+        "call nextcloud_delete_share",
+        "call nextcloud_delete_user",
+        "call nextcloud_disable_app",
+        "call nextcloud_disable_user",
+        "call nextcloud_dismiss_notification",
+        "call nextcloud_remove_user_from_group"
       ],
       "never": [
         "email or message real people without an explicit request",
