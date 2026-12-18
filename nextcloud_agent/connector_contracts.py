@@ -1381,6 +1381,8 @@ ROLES: tuple[BusinessRole, ...] = (
 #: What each served tool does: read, write (adds or edits, recoverable) or destructive
 #: (overwrites, deletes, sends, runs code or changes access); served as the tool's annotations.
 EFFECTS = {
+    "nextcloud_delete_item": "destructive",
+    "nextcloud_write_file": "destructive",
     "nextcloud_copy_item": "write",
     "nextcloud_create_calendar": "write",
     "nextcloud_create_folder": "write",
