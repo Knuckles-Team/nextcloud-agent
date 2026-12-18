@@ -1,4 +1,7 @@
 # Nextcloud Agent
+
+[![Pages](https://img.shields.io/badge/pages-knuckles--team.github.io/nextcloud--agent-blue)](https://knuckles-team.github.io/nextcloud-agent/) [![Canopy](https://img.shields.io/badge/canopy-nextcloud--agent-green)](https://knuckles-team.github.io/architecture/#repo=nextcloud-agent) [![Org](https://img.shields.io/badge/org-knuckles--team-lightgrey)](https://knuckles-team.github.io/)
+
 ## CLI or API | MCP | Agent
 
 ![PyPI - Version](https://img.shields.io/pypi/v/nextcloud-agent)
