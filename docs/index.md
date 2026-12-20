@@ -1,20 +1,23 @@
-# nextcloud-agent
+# Nextcloud
 
-Nextcloud **MCP server + A2A agent** for the Arbora ecosystem — typed,
-typed per-operation tools over the Nextcloud Files, Sharing, Calendar, Tasks, Contacts, Talk, Deck, Notes, Office, Activity and Administration
-surfaces, plus an integrated Pydantic-AI graph agent.
+Connects to Nextcloud so you can list files, create calendar events, add contacts, share folders, and manage users and groups.
 
-!!! info "Official documentation"
-    This site is the canonical reference for `nextcloud-agent`, maintained alongside
-    every release.
+**Ask your agent**
 
-The generated [spec-delivery dashboard](spec-delivery/) records the source-backed
-delivery state for this connector.
+- Which files are in the shared project folder?
+- What events are on my calendar this week?
+- Who can access the shared budget folder?
 
-[![PyPI](https://img.shields.io/pypi/v/nextcloud-agent)](https://pypi.org/project/nextcloud-agent/)
-![MCP Server](https://badge.mcpx.dev?type=server 'MCP Server')
-[![License](https://img.shields.io/pypi/l/nextcloud-agent)](https://github.com/Knuckles-Team/nextcloud-agent/blob/main/LICENSE)
-[![GitHub](https://img.shields.io/badge/source-GitHub-181717?logo=github)](https://github.com/Knuckles-Team/nextcloud-agent)
+**Use it through Arbora.** Connect your assistant once with `arbora plugin install --harness <your harness>`,
+then ask in plain words, or look for its tools with `find(intent="Nextcloud tools")`. [How to use Arbora](/use/).
+
+**Install it on its own**
+
+```
+pip install nextcloud-agent
+```
+
+**What needs your approval.** Anything that changes data asks first, for example `nextcloud_add_participant`, `nextcloud_add_user_to_group`, `nextcloud_assign_card_user`, `nextcloud_copy_item`.
 
 ## Overview
 
