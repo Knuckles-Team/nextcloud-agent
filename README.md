@@ -658,7 +658,7 @@ to just this package. Ask your agent to **"deploy `nextcloud-agent` with agent-o
 
 | Install mode | Command |
 |------|---------|
-| Bare-metal, prod (PyPI) | `uvx nextcloud-mcp` · or `uv tool install nextcloud-agent` |
+| Bare-metal, prod (PyPI) | `uvx --from "nextcloud-agent[mcp]" nextcloud-mcp` · or `uv tool install nextcloud-agent` |
 | Bare-metal, dev (editable) | `uv pip install -e ".[all]"` · or `pip install -e ".[all]"` |
 | Container, prod | deploy `knucklessg1/nextcloud-agent:2.3.3` via docker-compose / swarm / podman / podman-compose / kubernetes |
 | Container, dev (editable) | deploy `docker/compose.dev.yml` (source-mounted at `/src`; edits live on restart) |
